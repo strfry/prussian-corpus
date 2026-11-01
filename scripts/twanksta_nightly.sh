@@ -9,18 +9,12 @@
 #
 # After the scrape the raw HTML is converted to NVH in the same commit:
 # nvh/full.nvh (scripts/twanksta_to_dmlex.py, every attested form) and
-# nvh/lean.nvh (fst gen/compress_forms.py, only what the grammar does not
-# generate; needs the fst checkout with built atoms). state/nvh.json records
-# which corpus/fst revisions produced them, since a code change alone also
-# changes them. A failed conversion keeps the previous files and is reported.
-# The compressor works entry by entry but its memory grows with the input
-# (~1.3 GB in one go), so it runs on chunks of 1000 entries; the concatenated
-# result is byte-identical to a single run. Even a chunk peaks at ~400-560 MB,
-# more than the Uberspace has left next to flexsrv/Lexonomy, so lean.nvh is
-# only built with TWANKSTA_LEAN=1.
-#
-# crontab:  17 3 * * *  /path/to/corpus/scripts/twanksta_nightly.sh
-# Extra arguments are passed to twanksta_nightly.py (for testing).
+# nvh/lean.nvh (fst gen/compress_forms.py, only what the paradigm table does
+# not generate; pure Python, a few seconds). state/nvh.json records which
+# corpus/fst revisions produced them, since a code change alone also changes
+# them. A failed conversion keeps the previous files and is reported.
+# TWANKSTA_FST points to the fst checkout (default: ../fst next to corpus).
+
 set -euo pipefail
 
 CORPUS="$(cd "$(dirname "$0")/.." && pwd)"
@@ -54,17 +48,6 @@ summary="$("$PYTHON" "$CORPUS/scripts/twanksta_nightly.py" --raw "$RAW" "$@" 2>"
 }
 echo "$summary"
 
-compress_chunked() {   # in out
-    local tmp f
-    tmp="$(mktemp -d)"
-    awk -v n=1000 -v d="$tmp" '/^[^ ]/ { if (c++ % n == 0) f++ } { print > sprintf("%s/%04d.nvh", d, f) }' "$1"
-    for f in "$tmp"/*.nvh; do
-        (cd "$FST" && uv run --frozen python gen/compress_forms.py --in "$f" --out "$f.lean" \
-            --no-stats --review-out "$tmp/review.tsv") >/dev/null || { rm -rf "$tmp"; return 1; }
-    done
-    cat "$tmp"/*.nvh.lean > "$2"
-    rm -rf "$tmp"
-}
 rev() { git -C "$1" describe --always --dirty --abbrev=7 2>/dev/null || echo unknown; }
 mkdir -p nvh
 if "$PYTHON" "$CORPUS/scripts/twanksta_to_dmlex.py" --raw "$RAW" --out nvh/full.nvh.new \
@@ -74,11 +57,11 @@ else
     rm -f nvh/full.nvh.new
     echo "WARNING: NVH conversion failed, nvh/ left as it was (see $RUNDIR/twanksta_nightly.log)"
 fi
-if [ -z "${TWANKSTA_LEAN:-}" ]; then
-    :
-elif [ ! -d "$FST/gen" ]; then
+if [ ! -f "$FST/gen/compress_forms.py" ]; then
     echo "WARNING: no fst checkout at $FST, nvh/lean.nvh not updated"
-elif compress_chunked nvh/full.nvh nvh/lean.nvh.new 2>>"$RUNDIR/twanksta_nightly.log"; then
+elif "$PYTHON" "$FST/gen/compress_forms.py" --in nvh/full.nvh --out nvh/lean.nvh.new \
+        --review-out "$RUNDIR/twanksta_dumper_artifacts.tsv" --report "$RUNDIR/twanksta_lean_stats.txt" \
+        --verify-roundtrip 2>>"$RUNDIR/twanksta_nightly.log"; then
     mv nvh/lean.nvh.new nvh/lean.nvh
 else
     rm -f nvh/lean.nvh.new
