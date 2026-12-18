@@ -86,7 +86,12 @@ def parse_srt(filepath):
             "end": end,
             "text": text_lines[0],
         }
-        if len(text_lines) >= 2:
+        if len(text_lines) == 1 and " // " in text_lines[0]:
+            # @etbundaprusa7201: "prussisch // englisch" in einer Zeile
+            text, translation = text_lines[0].split(" // ", 1)
+            segment["text"] = text.strip()
+            segment["translation"] = translation.strip()
+        elif len(text_lines) >= 2:
             segment["translation"] = text_lines[1]
 
         if len(text_lines) >= 3:

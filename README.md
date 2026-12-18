@@ -58,17 +58,22 @@ Buchstabenseiten nur als Stichwort-Link (`ens_str(...)`) und lassen sich über e
 Gespeichert:
 - `raw/prusaspira/by_letter/{letter}.html` — alle Einträge pro Anfangsbuchstabe
 
-### youtube.com/@prusiskataliwidasna
+### YouTube: @prusiskataliwidasna, @etbundaprusa7201
 
-YouTube-Kanal mit 660+ Videos, die alle altpreußische Untertitel enthalten
-(unter der YouTube-Sprache `en` abgelegt, da YouTube kein Altpreußisch unterstützt).
+YouTube-Kanäle mit altpreußischen Untertiteln (unter einer englischen YouTube-Sprache
+abgelegt, da YouTube kein Altpreußisch unterstützt):
+- `@prusiskataliwidasna`: 380+ Videos, Spur `en`
+- `@etbundaprusa7201`: 29 Videos, davon 13 mit Spur `en-GB`; Zeilen der Form
+  `prußisch // englisch`, die `youtube_parse.py` in Text und Übersetzung aufteilt.
+  `wort*` heißt: im Video falsch gesagt, im Untertitel korrigiert. `youtube_dedup.py`
+  entfernt das `*` in `text_clean`.
 
-Scraping-Methode (`youtube_fetch.sh`): Extrahiert Videoliste aus der `playlist`-Datei
-und lädt pro Video mit `yt-dlp --write-subs --sub-lang en` die Untertitel als SRT
-herunter.
+Scraping-Methode (`youtube_fetch.sh`): `make youtube-fetch` schreibt die Videolisten
+aller Kanäle in die `playlist`-Datei; pro Video lädt `yt-dlp --write-subs` die
+Untertitel als SRT herunter.
 
 Gespeichert:
-- `raw/youtube/subs/{video_id}.en.srt` — Untertitel pro Video
+- `raw/youtube/subs/{video_id}.{lang}.srt` — Untertitel pro Video
 
 ## Verwendung
 
@@ -77,7 +82,7 @@ Gespeichert:
 make enumerate    # Phase 1: Wortliste aufbauen
 make fetch        # Phase 2: Twanksta HTML cachen (Stunden)
 make prusaspira   # Prusaspira HTML cachen (Stunden)
-make youtube-fetch # YouTube-Untertitel von @prusiskataliwidasna
+make youtube-fetch # YouTube-Untertitel aller Kanäle
 
 # Fortschritt
 make status

@@ -1,16 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 #
-# playlist erzeugen/aktualisieren:
-#   yt-dlp --flat-playlist --print "%(id)s %(title)s" \
-#     "https://www.youtube.com/@prusiskataliwidasna/videos" > playlist
+# playlist erzeugen/aktualisieren (alle Kanäle): make youtube-fetch
 #
 # Video-Titel stammen aus dem playlist-File und werden von youtube_parse.py
 # daraus in youtube_corpus.json übernommen.
 
 SRC="playlist"
 OUTDIR="raw/youtube/subs"
-LANGS=(en lv lt de pl ru prg)
+LANGS=(en en-GB lv lt de pl ru prg)
 
 mkdir -p "$OUTDIR"
 

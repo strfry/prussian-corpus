@@ -12,7 +12,7 @@ Output:
   parsed/youtube_corpus_sentences.json
 
 Schema:
-  text_clean    — Prussian text with [=…] glosses and PR:/LT:/EN: prefixes removed
+  text_clean    — Prussian text with [=…] glosses, PR:/LT:/EN: prefixes and * correction marks removed
   text          — original verbatim Prussian text (preserved)
   text_norm     — fully normalized for deduplication (lowercase, no glosses, NFC)
   frequency     — how many sentences match this unique Prussian text
@@ -36,12 +36,15 @@ GLOSS_RE = re.compile(r"\s*\[=[^]]*\]")
 PREFIX_RE = re.compile(r"^(PR|LT|EN|ENG):\s*")
 SENTENCE_END_RE = re.compile(r'[.!?…]$|\.{2,}$')
 TRAILING_PUNCT_RE = re.compile(r'[,\s]+$')
+# @etbundaprusa7201: "wort*" = im Video falsch gesagt, im Untertitel korrigiert
+CORRECTION_RE = re.compile(r"\*")
 
 
 def normalize(text):
     """Normalize Prussian text for dedup comparison."""
     t = GLOSS_RE.sub("", text)
     t = PREFIX_RE.sub("", t)
+    t = CORRECTION_RE.sub("", t)
     t = t.lower()
     t = unicodedata.normalize("NFC", t)
     t = " ".join(t.split())
@@ -52,6 +55,7 @@ def clean_text(text):
     """Remove glosses and prefixes but keep original case."""
     t = GLOSS_RE.sub("", text)
     t = PREFIX_RE.sub("", t)
+    t = CORRECTION_RE.sub("", t)
     t = " ".join(t.split())
     return t
 

@@ -60,9 +60,12 @@ prusaspira-extended:
 prusaspira-extended-parse:
 	$(PYTHON) $(SCRIPTS)/prusaspira_extended_parse.py
 
-# Phase 8: download Prussian subtitles from youtube.com/@prusiskataliwadasna
+# Phase 8: download Prussian subtitles from youtube.com/@prusiskataliwidasna, @etbundaprusa7201
+YOUTUBE_CHANNELS = prusiskataliwidasna etbundaprusa7201
 youtube-fetch:
-	uvx yt-dlp --flat-playlist --print "%(id)s %(title)s"    "https://www.youtube.com/@prusiskataliwidasna/videos" > playlist
+	for c in $(YOUTUBE_CHANNELS); do \
+		uvx yt-dlp --flat-playlist --print "%(id)s %(title)s" "https://www.youtube.com/@$$c/videos" || exit 1; \
+	done > playlist
 	uv run --with yt-dlp ./$(SCRIPTS)/youtube_fetch.sh
 
 # Phase 9: parse YouTube subtitles into structured JSON corpus
