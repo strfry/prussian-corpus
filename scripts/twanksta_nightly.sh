@@ -13,6 +13,8 @@
 # not generate; pure Python, a few seconds). state/nvh.json records which
 # corpus/fst revisions produced them, since a code change alone also changes
 # them. A failed conversion keeps the previous files and is reported.
+# Article images referenced by the pages are fetched into upload/ in the same
+# commit (scripts/twanksta_images.py; only new or missing ones are requested).
 # TWANKSTA_FST points to the fst checkout (default: ../fst next to corpus).
 
 set -euo pipefail
@@ -69,6 +71,9 @@ else
 fi
 if [ -n "$(git status --porcelain -- nvh)" ]; then
     printf '{\n "corpus": "%s",\n "fst": "%s"\n}\n' "$(rev "$CORPUS")" "$(rev "$FST")" > state/nvh.json
+fi
+if ! "$PYTHON" "$CORPUS/scripts/twanksta_images.py" "$RAW" >/dev/null 2>>"$RUNDIR/twanksta_nightly.log"; then
+    echo "WARNING: fetching article images failed, upload/ may be incomplete (see $RUNDIR/twanksta_nightly.log)"
 fi
 
 git add -A -- .

@@ -17,6 +17,17 @@ Scraping-Methode:
 Gespeichert:
 - `raw/twanksta/entries/{word}/{lang}.html` — Such-Antwort pro Wort und Sprache
 - `raw/twanksta/forms/{num}_{word}.html` — Paradigmentabelle pro Lemma
+- `raw/twanksta/upload/{file}` — Artikelbilder, auf die die Seiten unter `/upload/` verweisen
+  (`twanksta_images.py`; Audio unter `/upload/audio/` ist durchweg 404 und fehlt).
+  `raw/twanksta/upload_status.tsv` nennt jeden Verweis mit HTTP-Status, Größe und sha256;
+  ein Verweis ohne Datei ist nicht abrufbar.
+- `raw/twanksta/parent_link_candidates.tsv` — Kandidaten-Eltern für jeden ↑-Link, der keinen
+  Eintrag nennt (`twanksta_parent_candidates.py`, mit Live-Suche; einmalig gebaut, 2026-12-26).
+  Beleg zum Prüfen, keine Importeingabe.
+- `ids/twanksta_ids.tsv` (in diesem Repo) — eingefrorene Eintrags-IDs, append-only.
+
+wirdeins-ng setzt direkt darauf auf: es liest `../wirdeins/twanksta` und
+`../corpus/ids/twanksta_ids.tsv` in der Binder-Struktur, an den Ständen, die sein `DATA.md` pinnt.
 
 Nächtlicher Abgleich (`twanksta_nightly.py`, Cron-Wrapper `twanksta_nightly.sh`):
 `raw/twanksta` ist ein Symlink auf `../../wirdeins/twanksta` im Daten-Repo
@@ -31,6 +42,7 @@ Im selben Commit landen die Rohdaten auch als NVH: `raw/twanksta/nvh/full.nvh`
 (fst-Kompressor, nur was die Paradigmentabelle nicht selbst erzeugt; braucht
 den fst-Checkout, Pfad über `TWANKSTA_FST`). `state/nvh.json` nennt die corpus-/fst-Stände,
 aus denen beide stammen, denn auch eine Codeänderung allein verändert sie.
+Neu verwiesene Artikelbilder holt derselbe Lauf nach `upload/`.
 
 Verhalten der Seite, auf dem das beruht (gemessen 2026-10-28): Antworten sind
 byte-deterministisch; `%`/`_` werden als SQL-LIKE durchgereicht; die Präfix-Stufe
